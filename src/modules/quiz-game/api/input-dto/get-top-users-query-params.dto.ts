@@ -24,7 +24,7 @@ export class GetTopUsersQueryParams extends BaseQueryParams {
         { toClassOnly: true }
     )
     @IsOptional()
-    @IsValidMappedType() //Кастомный декоратор
+    @IsValidMappedType(Object.values(TopUsersSortByParams)) //Кастомный декоратор
     sort: Partial<TopUsersSortBy> = {
         [TopUsersSortByParams.avgScores]: SortDirection.Desc,
         [TopUsersSortByParams.sumScore]: SortDirection.Desc

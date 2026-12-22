@@ -17,17 +17,22 @@ import { GameQuestionsFactory } from './application/factories/game-questions.fac
 import { GamesSqlRepository } from './infrastructure/games-sql.repository';
 import { GamesSqlQueryRepository } from './infrastructure/games-sql.query.repository';
 import { AnswersFactory } from './application/factories/answer.factory';
-import { UsersExtSqlQRepository } from '../user-accounts/infrastructure/external-query/users.external-sql-query-repository';
 import { QuizGameController } from './api/quiz.controller';
 import { DeleteQuestionUseCase } from './application/usecases/admins/delete-question.usecase';
-import { UserAccountsConfig } from '../user-accounts/config/user-accounts.config';
 import { DataSource } from 'typeorm';
 import { GetMyGamesQueryHandler } from './application/queries/public/get-my-games.query';
 import { GetMyStatisticsQueryHandler } from './application/queries/public/get-user-statistics.usecase';
 import { GetTopUsersQueryHandler } from './application/queries/public/get-top-users.query';
 import { BullmqModule } from '../bullmq/bullmq.module';
-import { GameFinishProcessor } from '../bullmq/processors/game-finish.processor';
+import { GameFinishProcessor } from './processors/game-finish.processor';
 import { BullModule } from '@nestjs/bullmq';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { GameEntity } from './domain/game.entity';
+import { Question } from './domain/question.entity';
+import { PlayerProgress } from './domain/playerProgress.entity';
+import { Answer } from './domain/answers.entity';
+import { GameQuestion } from './domain/game-questions.entity';
+import { UsersAccountsModule } from '../user-accounts/user-accounts.module';
 
 const commandHandlers = [
     CreateQuestionUseCase,
@@ -51,6 +56,9 @@ const queryHandlers = [
 @Module({
     imports: [
         DatabaseModule,
+        UsersAccountsModule,
+        BullmqModule,
+        TypeOrmModule.forFeature([GameEntity, Question, PlayerProgress, Answer, GameQuestion]),
         BullModule.registerQueue({
             name: 'finishGameWithDelay',
             defaultJobOptions: {
@@ -84,12 +92,9 @@ const queryHandlers = [
         QuestionsSqlQRepository,
         QuestionsSqlRepository,
         GamesSqlRepository,
-        //GamesSqlQueryRepository,
-        UsersExtSqlQRepository,
         ...commandHandlers,
         ...queryHandlers,
         QuizGameConfig,
-        UserAccountsConfig, //For basic auth credentials
         GameFinishProcessor
     ]
 })

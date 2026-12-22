@@ -1,9 +1,7 @@
 import { JOB_REF, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import { GameEntity } from '../../quiz-game/domain/game.entity';
-import { GamesSqlRepository } from '../../quiz-game/infrastructure/games-sql.repository';
-import { DomainException } from '../../../core/exceptions/domain-exceptions';
-import { DomainExceptionCode } from '../../../core/exceptions/domain-exception-codes';
+import { GameEntity } from '../domain/game.entity';
+import { GamesSqlRepository } from '../infrastructure/games-sql.repository';
 import { GameFinishWithDelayDto } from '../dto/game-finish-with-delay.dto';
 import { Inject, Scope } from '@nestjs/common';
 
@@ -28,7 +26,5 @@ export class GameFinishProcessor extends WorkerHost {
 
             await this.gamesSqlRepository.save(game);
         }
-
-        //console.log(`Game ${game.id} finished after 10s delay`);
     }
 }

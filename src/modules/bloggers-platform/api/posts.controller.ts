@@ -11,7 +11,6 @@ import { UserContextDto } from '../../user-accounts/guards/dto/user-context.dto'
 import { ExtractUserIfExistsFromRequest } from '../../user-accounts/guards/decorators/extract-user-if-exists-from-request.decorator';
 import { JwtOptionalAuthGuard } from '../../user-accounts/guards/bearer/jwt-optional-auth.guard';
 import { GetCommentsQueryParams } from './input-dto/get-comments-query-params';
-import { ObjectIdValidationPipe } from '../../../core/pipes/object-id-validation-transformation-pipe.service';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { GetAllPostsQuery } from '../application/queries/posts/public/get-all-posts.query';
 import { GetPostByIdQuery } from '../application/queries/posts/public/get-post-by-id.query';

@@ -41,6 +41,16 @@ import { DatabaseModule } from '../../database/database.modules';
 import { SecurityDevicesSqlRepository } from './infrastructure/security-devices.sql.repository';
 import { SecurityDevicesSqlQueryRepository } from './infrastructure/security-devices.sql.query-repository';
 import { UsersExtSqlQRepository } from './infrastructure/external-query/users.external-sql-query-repository';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from './domain/user.entity';
+import { EmailConfirmation } from './domain/emailConfirmation.schema';
+import { PasswordRecovery } from './domain/passwordRecovery.schema';
+import { SecurityDevice } from './domain/device.entity';
+import { BasicAuthGuard } from './guards/basic/basic-auth.guard';
+import { JwtAuthGuard } from './guards/bearer/jwt-auth.guard';
+import { JwtOptionalAuthGuard } from './guards/bearer/jwt-optional-auth.guard';
+import { RefreshGuard } from './guards/bearer/refresh.guard';
+import { LocalAuthGuard } from './guards/local/local-auth.guard';
 
 const commandHandlers = [
     DeleteUserUseCase,
@@ -58,7 +68,13 @@ const commandHandlers = [
 ];
 const queryHandlers = [GetUserByIdQueryHandler, GetAllUsersQueryHandler, GetAllDevicesQueryHandler];
 @Module({
-    imports: [JwtModule, DatabaseModule, NotificationsModule, PassportModule],
+    imports: [
+        JwtModule,
+        DatabaseModule,
+        NotificationsModule,
+        PassportModule,
+        TypeOrmModule.forFeature([User, EmailConfirmation, PasswordRecovery, SecurityDevice])
+    ],
     controllers: [UsersController, AuthController, SecurityDevicesController],
     providers: [
         {
@@ -94,6 +110,11 @@ const queryHandlers = [GetUserByIdQueryHandler, GetAllUsersQueryHandler, GetAllD
         LocalStrategy,
         JwtStrategy,
         RefreshStrategy,
+        LocalAuthGuard,
+        JwtAuthGuard,
+        JwtOptionalAuthGuard,
+        RefreshGuard,
+        BasicAuthGuard,
         ...commandHandlers, //не забывать регстрировать команды
         ...queryHandlers,
         UsersFactory, //не забывать регистрировать фабрики
@@ -102,6 +123,14 @@ const queryHandlers = [GetUserByIdQueryHandler, GetAllUsersQueryHandler, GetAllD
         SecurityDevicesSqlQueryRepository,
         UserAccountsConfig
     ],
-    exports: [/*JwtModule*/ UsersExtSqlQRepository]
+    exports: [
+        UsersExtSqlQRepository,
+        UserAccountsConfig,
+        BasicAuthGuard,
+        JwtAuthGuard,
+        JwtOptionalAuthGuard,
+        RefreshGuard,
+        LocalAuthGuard
+    ]
 })
 export class UsersAccountsModule {}

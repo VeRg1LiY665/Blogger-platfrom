@@ -5,22 +5,20 @@ import {
     ValidatorConstraint,
     ValidatorConstraintInterface
 } from 'class-validator';
-import { TopUsersSortBy, TopUsersSortByParams } from '../../../modules/quiz-game/api/input-dto/top-users-sort-by';
 import { SortDirection } from '../../dto/base.query-params.input-dto';
 
 @ValidatorConstraint({ async: false })
 export class MappedTypeConstraint implements ValidatorConstraintInterface {
-    validate(value: TopUsersSortBy, validationArguments?: ValidationArguments): boolean {
-        //if (!value) return true;
+    validate(value: Record<string, unknown>, validationArguments?: ValidationArguments): boolean {
+        if (typeof value !== 'object' || value === null) return false;
 
-        if (typeof value !== 'object') return false; //можно и выкинуть - есть декоратор для этого
-
+        const allowedKeys = (validationArguments?.constraints?.[0] ?? []) as string[];
         const keys = Object.keys(value);
 
         if (keys.length === 0) return true;
 
         for (const key of keys) {
-            if (!Object.values(TopUsersSortByParams).includes(key as TopUsersSortByParams)) {
+            if (!allowedKeys.includes(key)) {
                 return false;
             }
 
@@ -36,13 +34,13 @@ export class MappedTypeConstraint implements ValidatorConstraintInterface {
     }
 }
 
-export function IsValidMappedType(validationOptions?: ValidationOptions) {
+export function IsValidMappedType(allowedKeys: string[], validationOptions?: ValidationOptions) {
     return function (object: object, propertyName: string) {
         registerDecorator({
             target: object.constructor,
             propertyName: propertyName,
             options: validationOptions,
-            constraints: [],
+            constraints: [allowedKeys],
             validator: MappedTypeConstraint
         });
     };

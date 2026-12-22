@@ -10,7 +10,7 @@ import { AnswerStatus } from '../../../domain/constants/answer-status.constants'
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { GameFinishWithDelayDto } from '../../../../bullmq/dto/game-finish-with-delay.dto';
+import { GameFinishWithDelayDto } from '../../../dto/game-finish-with-delay.dto';
 
 interface TerminatingGame {
     userId: string;

@@ -30,8 +30,12 @@ import { UpdateCommentUseCase } from './application/usecases/comments/update-com
 import { GetCommentByIdQueryHandler } from './application/queries/comments/get-comment-by-id.query';
 import { GetCommentsForPostQueryHandler } from './application/queries/comments/get-comments-for-post.query';
 import { CreateCommentForPostUseCase } from './application/usecases/comments/create-comment-for-post.usecase';
-import { UsersExtSqlQRepository } from '../user-accounts/infrastructure/external-query/users.external-sql-query-repository';
-import { UserAccountsConfig } from '../user-accounts/config/user-accounts.config';
+import { UsersAccountsModule } from '../user-accounts/user-accounts.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Blog } from './domain/blog.entity';
+import { Post } from './domain/post.entity';
+import { Comment } from './domain/comment.entity';
+import { Like } from './domain/like.entity';
 
 const commandHandlers = [
     CreateBlogUseCase,
@@ -57,7 +61,7 @@ const queryHandlers = [
     GetCommentsForPostQueryHandler
 ];
 @Module({
-    imports: [DatabaseModule],
+    imports: [DatabaseModule, UsersAccountsModule, TypeOrmModule.forFeature([Blog, Post, Comment, Like])],
     controllers: [BlogsSaController, BlogsController, PostsController, CommentsController],
     providers: [
         BlogsSqlRepository,
@@ -67,10 +71,8 @@ const queryHandlers = [
         CommentsSqlRepository,
         CommentsSqlQueryRepository,
         LikesSqlRepository,
-        UsersExtSqlQRepository,
         ...commandHandlers,
-        ...queryHandlers,
-        UserAccountsConfig //For basic auth credentials
+        ...queryHandlers
     ]
 })
 export class BloggersPlatformModule {}

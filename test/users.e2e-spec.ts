@@ -89,7 +89,7 @@ describe('users', () => {
     it(`shouldn't return users info while "me" request if accessTokens expired`, async () => {
         const tokens = await userTestManager.createAndLoginSeveralUsers(1);
 
-        await delay(2000);
+        await delay(3000);
 
         await userTestManager.me(tokens[0].accessToken, HttpStatus.UNAUTHORIZED);
     });

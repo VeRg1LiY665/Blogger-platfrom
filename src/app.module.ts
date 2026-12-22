@@ -9,7 +9,6 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_FILTER } from '@nestjs/core';
 import { DomainHttpExceptionsFilter } from './core/exceptions/domain-exception.filter';
 import { AllHttpExceptionsFilter } from './core/exceptions/base-exception.filter';
-import { MongooseErrorExceptionFilter } from './core/exceptions/mongoose-error-exception.filter';
 import { CoreModule } from './core/core.module';
 import { CoreConfig } from './core/core.config';
 import { DatabaseModule } from './database/database.modules';
@@ -44,10 +43,6 @@ import { ScheduleModule } from '@nestjs/schedule';
         {
             provide: APP_FILTER,
             useClass: AllHttpExceptionsFilter
-        },
-        {
-            provide: APP_FILTER,
-            useClass: MongooseErrorExceptionFilter
         },
         {
             provide: APP_FILTER,

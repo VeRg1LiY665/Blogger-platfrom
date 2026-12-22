@@ -23,11 +23,6 @@ export class CoreConfig {
     port: number;
 
     @IsNotEmpty({
-        message: 'Set Env variable MONGO_URI, example: mongodb://localhost:27017/my-app-local-db'
-    })
-    mongoURI: string;
-
-    @IsNotEmpty({
         message: 'Set Env variable POSTGRES_HOST, example: localhost'
     })
     postgresHost: string;
@@ -109,7 +104,6 @@ export class CoreConfig {
     constructor(private configService: ConfigService<any, true>) {
         // Initialize properties in the constructor
         this.port = Number(this.configService.get('PORT'));
-        this.mongoURI = this.configService.get('MONGO_URI');
         this.postgresHost = this.configService.get('POSTGRES_HOST');
         this.postgresPort = Number(this.configService.get('POSTGRES_PORT'));
         this.postgresUser = this.configService.get('POSTGRES_USER');
