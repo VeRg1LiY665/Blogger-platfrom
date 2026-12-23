@@ -9,6 +9,7 @@ import { MeViewDto, UserViewDto } from '../src/modules/user-accounts/api/view-dt
 import { delay } from './helpers/delay';
 import { EmailService } from '../src/modules/notifications/email.service';
 import { JwtService } from '@nestjs/jwt';
+import { ACCESS_TOKEN_STRATEGY_INJECT_TOKEN } from '../src/modules/user-accounts/constants/auth-tokens.inject-constants';
 
 describe('users', () => {
     let app: INestApplication;
@@ -16,9 +17,11 @@ describe('users', () => {
 
     beforeAll(async () => {
         const result = await initSettings((moduleBuilder) =>
-            moduleBuilder.overrideProvider(JwtService).useValue(
+            moduleBuilder.overrideProvider(ACCESS_TOKEN_STRATEGY_INJECT_TOKEN).useValue(
                 //Оно не работает если переопределять пропсы в момент вызова методов провайдера
+                //Со стратегией нужно переопределять токен, а не сервис
                 new JwtService({
+                    secret: process.env.ACCESS_TOKEN_SECRET,
                     signOptions: { expiresIn: '2s' }
                 })
             )

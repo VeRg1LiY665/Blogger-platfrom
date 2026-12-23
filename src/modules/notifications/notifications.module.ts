@@ -1,31 +1,42 @@
 import { Module } from '@nestjs/common';
-import { MailerModule } from '@nestjs-modules/mailer';
-import { ConfigService } from '@nestjs/config';
+import { MailerService, MailerTransportFactory } from '@nestjs-modules/mailer';
 import { EmailService } from './email.service';
+import { NotificationsConfig } from './config/notifications.config';
 
 @Module({
-    imports: [
-        MailerModule.forRootAsync({
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => {
-                const user = configService.get<string>('MAIL_USER');
-                const password = configService.get<string>('MAIL_PASSWORD');
+    providers: [
+        EmailService,
+        NotificationsConfig,
+        {
+            // Регистрируем MailerService вручную вместо MailerModule.forRootAsync:
+            // forRootAsync резолвит inject в контексте MailerCoreModule, куда NotificationsConfig
+            // не виден (UnknownDependenciesException). Здесь factory живёт в контексте
+            // NotificationsModule, поэтому inject: [NotificationsConfig] разрешается без ошибок.
+            provide: MailerService,
+            useFactory: (notificationsConfig: NotificationsConfig) => {
+                const user = notificationsConfig.user;
+                const password = notificationsConfig.password;
 
-                return {
+                const options = {
                     transport: {
-                        host: configService.get<string>('MAIL_HOST'),
-                        port: Number(configService.get('MAIL_PORT')),
-                        secure: configService.get('MAIL_SECURE') === 'true',
+                        host: notificationsConfig.host,
+                        port: notificationsConfig.port,
+                        secure: notificationsConfig.secure,
                         auth: user && password ? { user, pass: password } : undefined
                     },
                     defaults: {
-                        from: configService.get<string>('MAIL_FROM')
+                        from: notificationsConfig.from
                     }
                 };
-            }
-        })
+
+                // Второй параметр конструктора (MAILER_TRANSPORT_FACTORY) в рантайме помечен
+                // @Optional(): при undefined MailerService сам создаёт MailerTransportFactory
+                // из options. В .d.ts optional не объявлен — поэтому каст.
+                return new MailerService(options, undefined as unknown as MailerTransportFactory);
+            },
+            inject: [NotificationsConfig]
+        }
     ],
-    providers: [EmailService],
     exports: [EmailService]
 })
 export class NotificationsModule {}
