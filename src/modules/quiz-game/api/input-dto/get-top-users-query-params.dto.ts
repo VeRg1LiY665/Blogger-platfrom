@@ -18,7 +18,7 @@ export class GetTopUsersQueryParams extends BaseQueryParams {
             } else {
                 const [key, val] = value.split(' ');
 
-                return { [key.trim()]: val.trim().toUpperCase() };
+                return key && val ? { [key.trim()]: val.trim().toUpperCase() } : [key, val];
             }
         },
         { toClassOnly: true }
